@@ -1,38 +1,80 @@
 <div align="center">
 
-# Project Management Platform
+Project Management Platform
 
-A full-stack project and task management platform built with React, Node.js, Express, MongoDB, JWT authentication, and role-based access control.
+A full-stack MERN application for organising team work in project workspaces. Users can register, create projects, invite teammates by email, assign roles, manage tasks, track progress, create subtasks, and collaborate through project notes.
 
-[![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-43853D?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+Built using React, Node.js, Express.js, and MongoDB, with JWT authentication and role-based access control.
 
-</div>
+Built and maintained by Vedika Dherange.
 
-## Overview
+Problem Statement
 
-Project Management Platform is a full-stack MERN application for organising team work in project workspaces. Users register, create projects, invite teammates by email with a role, and track tasks (status + priority), subtasks and project notes.
+Small teams often manage their work through chats and spreadsheets, making it difficult to track responsibilities, task progress, and project updates.
 
-> Built and maintained by **Vedika Dherange**. It was audited, debugged, tested and extended for the Frigga Cloud Labs Software Developer Intern assessment; see [What was fixed / improved](#what-was-fixed--improved).
+This application provides a central workspace where teams can manage projects, assign tasks, set priorities, monitor progress, and control access through user roles.
 
-## Problem being solved
+Features
 
-Small teams often track work in chats and spreadsheets, so nobody knows who owns what or how far a project is. This app gives each project one place for **who is on the team, what needs doing, who is doing it, how urgent it is, and how far along it is**, with permissions so only the right people can change things.
+Authentication
 
-## Features
+User registration, login, and logout.
 
-- **Authentication:** register, login, logout, JWT access + refresh tokens, bcrypt password hashing, email verification and password reset (SMTP required), protected routes.
-- **Projects:** create, view, edit, delete (deleting also removes its tasks, subtasks, notes and memberships). Project names must be unique *per owner*.
-- **Team:** add members by account email, change roles, remove members. A project always keeps at least one admin.
-- **Tasks:** create, edit, delete, assign to a member, **status** (`todo`, `in_progress`, `done`) and **priority** (`low`, `medium`, `high`).
-- **Subtasks:** add, tick complete, delete; optional AI-generated subtasks (Google Gemini, needs an API key).
-- **Notes:** add, edit, delete project notes.
-- **Dashboard:** project cards with member count, task count and progress bar.
-- **Validation + errors:** every input is validated server-side; every error is a JSON response with a correct HTTP status; the UI shows the message.
-- **Responsive UI** (checked at 390 px wide).
+JWT access and refresh tokens.
+
+Password hashing using bcrypt.
+
+Email verification and password reset.
+
+Protected routes and session management.
+
+Project Management
+
+Create, view, edit, and delete projects.
+
+Dashboard with project cards, member counts, task counts, and progress.
+
+Project names are unique per owner.
+
+Deleting a project also removes its related records.
+
+Team Management
+
+Add members using their account email.
+
+Assign and update project roles.
+
+Admin, Project Admin, and Member permissions.
+
+Prevent removal or demotion of the last project admin.
+
+Task Management
+
+Create, edit, assign, and delete tasks.
+
+Set task priorities: low, medium, and high.
+
+Track task statuses: todo, in_progress, and done.
+
+Members can update the status of tasks assigned to them.
+
+Subtasks and Notes
+
+Create, complete, and delete subtasks.
+
+Optional AI-generated subtasks using Google Gemini.
+
+Create, edit, and delete project notes.
+
+Additional Features
+
+Server-side input validation.
+
+Centralized JSON error handling.
+
+API integration between frontend and backend.
+
+Responsive interface, including mobile layouts.
 
 ## Screenshots
 
@@ -52,205 +94,524 @@ Captured from the running application (real data, not mock-ups).
 
 ## Technology
 
-| Area | Technologies |
-|---|---|
-| Backend | Node.js, Express 5 |
-| Database | MongoDB, Mongoose |
-| Frontend | React 19, Vite 6, React Router, Axios, Tailwind CSS, Lucide icons |
-| Auth | JWT, bcrypt, cookies / Bearer token |
-| Validation and email | express-validator, Nodemailer, Mailgen |
-| Testing | Node's built-in test runner (`node:test`) against a real MongoDB |
-| Optional | Google Gemini API |
+Area
 
-## Architecture
+Technologies
 
-```text
-React (Vite)  --axios /api/v1-->  Express app
-                                    |-- routes        (URL + which middleware runs)
-                                    |-- middleware    (verifyJWT, role check, validators, error handler)
-                                    |-- controllers   (business logic)
-                                    '-- models        (Mongoose schemas)  --> MongoDB
-```
+Frontend
 
-A request flows: **route -> verifyJWT -> validateProjectPermission(roles) -> validator -> controller -> MongoDB**. If anything throws, `error.middleware.js` turns it into one JSON shape: `{ statusCode, data, message, success, errors[] }`.
+React 19, Vite 6, React Router
 
-Collections: `users`, `projects`, `projectmembers` (links a user to a project with a role), `tasks`, `subtasks`, `projectnotes`.
+Styling
 
-```text
-src/
-  controllers/  auth, project, task, notes, healthcheck
-  middleware/   auth (JWT + project role), validator, objectid, error, multer
-  models/       users, project, projectmember, task, subtask, notes
-  routes/       one router per resource
-  validators/   express-validator rules
-  services/     Gemini AI integration
-  utils/        ApiError, ApiResponse, asyncHandler, mail, constants
-tests/          API integration tests
-frontend/src/   pages, components, context (auth), lib/api.js (axios + token refresh)
-docs/screenshots/
-```
+Tailwind CSS, Lucide icons
 
-## MongoDB integration
+Backend
 
-- **Connection:** `src/db/index.js` connects with Mongoose using `MONGO_URL`; the server only starts listening after the connection succeeds. On startup it also runs `Project.syncIndexes()` so indexes match the schemas.
-- **Collections / models:** `User`, `Project`, `ProjectMember` (user + project + role: the link that powers permissions), `Task` (status, priority, assignee), `Subtask`, `ProjectNote`.
-- **Relationships:** documents reference each other by `ObjectId` (e.g. `Task.project`, `Task.assignedTo`, `ProjectMember.user`); `populate()` returns names for assignees, authors and members.
-- **Integrity:** unique indexes on user email/username and on `(createdBy, project name)`; deleting a project or task removes dependent subtasks, notes and memberships.
-- **Aggregation:** the project list uses a `$lookup` pipeline to return each project with the caller's role and member count.
-- **No seed or sample data** is shipped; the database starts empty and users create their own records.
-- **Verification:** `npm test` runs against a real MongoDB and checks stored documents directly (see Testing).
+Node.js, Express 5
 
-## Getting started
+Database
 
-### Requirements
+MongoDB, Mongoose
 
-| Needed | Version / notes |
-|---|---|
-| Node.js (includes npm) | **20.19 or newer (22 LTS recommended)**; developed and tested on Node 22 |
-| MongoDB | Local **MongoDB Community Server 7 or 8** running on `127.0.0.1:27017`, or a free MongoDB Atlas cluster (tested only against local MongoDB 8.3) |
-| Git | optional, only to clone |
-| Browser | any current Chrome / Edge / Firefox |
+Authentication
 
-Windows, macOS and Linux are supported. On Windows install Node.js from nodejs.org and MongoDB Community Server (choose "Run as a Service") from mongodb.com; no C++ build tools are needed (bcrypt ships prebuilt binaries for current Node LTS).
+JWT, bcrypt, cookies and Bearer tokens
 
-### Install
+API Communication
 
-```bash
+Axios
+
+Validation
+
+express-validator
+
+Email
+
+Nodemailer, Mailgen
+
+AI Integration
+
+Google Gemini API
+
+Testing
+
+Node.js test runner, API integration tests, Playwright
+
+Development Tools
+
+VS Code, Code0, Git, GitHub
+
+Application Architecture
+
+The application uses a frontend-backend architecture.
+
+Frontend: React handles the user interface, authentication state, project management, task operations, and API communication through Axios.
+
+Backend: Express handles REST API requests, authentication, role-based authorization, validation, business logic, and error handling.
+
+Database: MongoDB stores application data using Mongoose models and ObjectId references.
+
+Request Flow
+
+React Frontend
+      |
+      | Axios API Request
+      |
+Express Server
+      |
+Authentication Middleware
+      |
+Project Permission Check
+      |
+Request Validation
+      |
+Controllers
+      |
+Mongoose Models
+      |
+MongoDB
+      |
+JSON API Response
+
+Project Structure
+
+Project-management-platform/
+│
+├── frontend/
+│   └── src/
+│       ├── components/
+│       ├── context/
+│       ├── pages/
+│       └── lib/
+│
+├── src/
+│   ├── controllers/
+│   ├── db/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── utils/
+│   └── validators/
+│
+├── tests/
+├── docs/
+│   └── screenshots/
+├── .env.example
+├── package.json
+└── README.md
+
+MongoDB Database Design
+
+The application uses six main Mongoose models:
+
+Model
+
+Purpose
+
+User
+
+Stores account and authentication information
+
+Project
+
+Stores project details and creator reference
+
+ProjectMember
+
+Connects users to projects and stores their roles
+
+Task
+
+Stores task details, status, priority, and assignments
+
+Subtask
+
+Stores subtasks and completion status
+
+ProjectNote
+
+Stores notes associated with projects
+
+Relationships: Documents are connected using MongoDB ObjectId references. For example, tasks reference their project, assignee, and creator. Project members reference both users and projects.
+
+Data retrieval: Mongoose populate() retrieves related user information, such as member names and task assignees.
+
+Indexes: Unique indexes protect user email and username values and prevent duplicate project names for the same owner.
+
+Aggregation: The project listing uses a MongoDB aggregation pipeline with $lookup to retrieve project details, the current user's role, and member counts.
+
+Data cleanup: Deleting a project removes its associated tasks, subtasks, notes, and memberships. Deleting a task also removes its subtasks.
+
+Installation and Setup
+
+Requirements
+
+Node.js 20.19 or newer (Node.js 22 recommended).
+
+npm.
+
+MongoDB Community Server or MongoDB Atlas.
+
+Git.
+
+1. Clone the Repository
+
 git clone https://github.com/VedikaDherange/Project-management-platform.git
+
 cd Project-management-platform
-npm run install:all      # installs backend + frontend dependencies
-```
 
-Create your env file: macOS/Linux `cp .env.example .env`, Windows (cmd) `copy .env.example .env`, PowerShell `Copy-Item .env.example .env`. Then open `.env` and set at least `MONGO_URL` (e.g. `mongodb://127.0.0.1:27017/project_management`) and **two different long random strings** for `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET`. Generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+2. Install Dependencies
 
-### Environment variables (`.env` in the repository root)
+npm run install:all
 
-| Variable | Required | Meaning |
-|---|---|---|
-| `MONGO_URL` | yes | MongoDB connection string |
-| `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` | yes | Two different long random strings |
-| `ACCESS_TOKEN_EXPIRY`, `REFRESH_TOKEN_EXPIRY` | yes | e.g. `1d`, `10d` |
-| `PORT` | no | Default `5000` (the Vite proxy expects 5000) |
-| `CORS_ORIGIN` | no | Comma-separated allowed frontend origins (`http://localhost:5173` is always allowed) |
-| `MAILTRAP_SMTP_*`, `FORGOT_PASSWORD_REDIRECT_URL` | no | Needed only to really send verification / reset emails |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | no | Needed only for AI subtasks |
-| `NODE_ENV=production` | deploy | Enables `Secure; SameSite=None` cookies for cross-site HTTPS |
+3. Configure Environment Variables
 
-Frontend (optional): `VITE_API_URL` (full API base URL when the API is hosted elsewhere) and `VITE_BACKEND_URL` (Vite dev-proxy target).
+Create a .env file in the root directory.
 
-### Features that need optional external credentials
+Windows PowerShell:
 
-The core app (register, login, projects, team, tasks, subtasks, notes) needs **only MongoDB and the two JWT secrets**.
+Copy-Item .env.example .env
 
-| Feature | Needs | Without it |
-|---|---|---|
-| Verification and password-reset emails | SMTP account (e.g. a free Mailtrap inbox): `MAILTRAP_SMTP_*` | Registration/login still work; the email step logs an error and no email is sent, so password reset is unavailable |
-| "Generate with AI" subtasks | `GEMINI_API_KEY` (Google AI Studio) | Button returns a clear "not configured" message |
-| Hosted deployment | Vercel / Render accounts | Run locally |
+macOS/Linux:
 
-### Run
+cp .env.example .env
 
-```bash
-npm run dev                 # backend  -> http://localhost:5000
-cd frontend && npm run dev  # frontend -> http://localhost:5173
-```
+Configure the required values:
 
-Open http://localhost:5173, register, log in, create a project.
+MONGO_URL=mongodb://127.0.0.1:27017/project_management
 
-## Testing
+ACCESS_TOKEN_SECRET=your_access_token_secret
+REFRESH_TOKEN_SECRET=your_refresh_token_secret
 
-```bash
-# needs MongoDB running on 127.0.0.1:27017; the test database `pm_automated_test` is DROPPED
+ACCESS_TOKEN_EXPIRY=1d
+REFRESH_TOKEN_EXPIRY=10d
+
+Additional variables can be configured in .env.example.
+
+Optional integrations:
+
+SMTP credentials are needed for actual email verification and password-reset delivery.
+
+GEMINI_API_KEY is needed for AI-generated subtasks.
+
+GEMINI_MODEL can be used to configure the Gemini model.
+
+Never commit actual environment secrets to GitHub.
+
+4. Run the Application
+
+Start the backend from the project root:
+
+npm run dev
+
+Backend:
+
+http://localhost:5000
+
+Open another terminal and start the frontend:
+
+cd frontend
+npm run dev
+
+Frontend:
+
+http://localhost:5173
+
+Open the frontend URL in your browser, register an account, and create a project.
+
+API Overview
+
+Base path: /api/v1
+
+Module
+
+Main Operations
+
+Health
+
+Health check
+
+Authentication
+
+Register, login, logout, refresh token, verify email, password reset
+
+Projects
+
+Create, retrieve, update, delete
+
+Members
+
+Add, retrieve, update roles, remove
+
+Tasks
+
+Create, retrieve, update, delete
+
+Subtasks
+
+Create, retrieve, update, delete, AI generation
+
+Notes
+
+Create, retrieve, update, delete
+
+Example task creation endpoint:
+
+POST /api/v1/tasks/:projectId
+
+Protected routes use JWT authentication and project-level permission checks.
+
+Project Role Permissions
+
+Action
+
+Admin
+
+Project Admin
+
+Member
+
+View project and tasks
+
+Yes
+
+Yes
+
+Yes
+
+Create and manage tasks
+
+Yes
+
+Yes
+
+No
+
+Update own assigned task status
+
+Yes
+
+Yes
+
+Yes
+
+Manage project and team
+
+Yes
+
+No
+
+No
+
+Delete project
+
+Creator only
+
+No
+
+No
+
+Testing and Verification
+
+The application was tested using backend API integration tests, frontend checks, and browser-based workflows.
+
+Backend Testing
+
+Run the backend test suite:
+
 npm test
-# different MongoDB? set MONGO_URL_TEST first (PowerShell: $env:MONGO_URL_TEST="mongodb://..."; cmd: set MONGO_URL_TEST=mongodb://...)
-cd frontend && npm run lint && npm run build
-```
 
-Results from the final verification run (MongoDB 8.3, Node 22):
+The integration tests run against a real MongoDB test database.
 
-| Check | Result |
-|---|---|
-| API integration tests (`npm test`, 51 tests) | **51 passed, 0 failed** |
-| Frontend ESLint / production build | passed / passed |
-| Browser end-to-end run (Playwright, headless Chromium, 23 checks) | **23 passed, 0 failed** |
+Recorded test results: 51 passed, 0 failed.
 
-The API tests cover registration, duplicate and invalid input, login errors, protected routes, refresh/logout, password-reset token reuse, project CRUD, per-owner name uniqueness, members and roles, the last-admin rule, task CRUD with status and priority, member permissions, subtasks, notes, cascade deletion, malformed ids/JSON, and JSON 404s; many tests also read MongoDB directly to confirm the data was really stored or removed. The browser run exercised the real React UI against the real API: register, login, create/duplicate project, add member, add/edit task with priority and assignee, status change, subtasks, notes, reload persistence, mobile width, member permissions, logout, delete project.
+The tests cover:
 
-**Not covered by automated tests:** real email delivery (needs SMTP), real Gemini responses (needs an API key), any hosted deployment. The browser script is a one-off verification and is not committed.
+Registration, login, and authentication errors.
 
-## API
+Protected routes, token refresh, and logout.
 
-Base path `/api/v1`. All errors: `{ "statusCode": 422, "data": null, "message": "Received data is not valid", "success": false, "errors": [{ "field": "title", "message": "Title is required" }] }`.
+Password-reset token handling.
 
-| Resource | Endpoints |
-|---|---|
-| Health | `GET /healthcheck` |
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/current-user`, `/auth/refresh-token`, `/auth/forgot-password`, `/auth/reset-password/:token`, `/auth/change-password`, `/auth/resend-email-verification`; `GET /auth/verify-email/:token` |
-| Projects | `GET/POST /projects`; `GET/PUT/DELETE /projects/:projectId` |
-| Members | `GET/POST /projects/:projectId/members`; `PUT/DELETE /projects/:projectId/members/:userId` |
-| Tasks | `GET/POST /tasks/:projectId`; `GET/PUT/DELETE /tasks/:projectId/:taskId` |
-| Subtasks | `GET/POST /tasks/:projectId/:taskId/subtasks`; `PUT/DELETE /tasks/:projectId/:taskId/:subTaskId`; `POST .../ai-subtasks` |
-| Notes | `GET/POST /notes/:projectId`; `GET/PUT/DELETE /notes/:projectId/:noteId` |
+Project creation, updates, deletion, and duplicate names.
 
-### Who can do what (per project)
+Team membership and role permissions.
 
-| Action | admin | project_admin | member |
-|---|---|---|---|
-| View project, tasks, notes, team | yes | yes | yes |
-| Create / edit / delete tasks, subtasks, notes | yes | yes | no |
-| Change status of a task assigned to them; tick subtasks | yes | yes | yes |
-| Edit project, manage team | yes | no | no |
-| Delete project | creator only | no | no |
+Task creation, assignment, status, and priority.
 
-## What was fixed / improved
+Subtasks and project notes.
 
-Found by running the initial version and then fixed, each covered by a test:
+Related-record deletion.
 
-- No error handler: errors were HTML pages with stack traces. Now one JSON error format with correct status codes and no stack leaks.
-- Bad input caused HTTP 500 (malformed id, missing title, invalid status, duplicate name). Now 400 / 409 / 422 with field messages.
-- Added **task priority**, task **edit** (API + UI), validators for tasks, subtasks, notes, roles and passwords.
-- Project names were globally unique; now unique per owner.
-- A project's last admin could demote/remove themselves; now blocked.
-- Member list was readable by non-members and showed raw ids; now permission-checked and shows names.
-- Deleting a project or task left orphaned tasks/subtasks/notes; now cascades.
-- Password-reset token could be reused; login errors no longer reveal whether an email exists; correct 4xx codes; cookies only `Secure` in production; CORS no longer allows every `*.vercel.app` site.
-- `project_admin` role now actually works; members can update the status of their own tasks.
-- AI service no longer crashes without a key; demo routes removed; junk dependencies removed; default port aligned with the frontend proxy; `.env.example` added.
+Invalid IDs, malformed JSON, and API error responses.
 
-## Known limitations
+Frontend Testing
 
-- **Email** (verification / reset) works only with SMTP credentials; email failures are logged, not shown to the user. Login does not require a verified email.
-- **AI subtasks** need `GEMINI_API_KEY`. The default model name was **not tested against the real Gemini API** (only the "not configured" path is tested); override with `GEMINI_MODEL`.
-- Tokens are kept in `localStorage` (simple, but exposed to XSS); a production system would prefer HttpOnly cookies only.
-- No rate limiting, pagination or file attachments (the attachment field and Multer config exist but are unused).
-- The frontend has no unit tests; it was verified with a manual-style browser run (see Testing).
-- **No live deployment is claimed.** The app has been run and tested locally only; deployment steps below are guidance and have not been executed for this repository.
+Run linting and the production build:
 
-**Optional integrations (SMTP, Gemini).** Both are optional: without credentials the app runs normally, registration still succeeds (the email error is only logged), and AI subtask generation answers with a clear 503 "not configured" message shown in the UI. `tests/integrations.test.js` verifies this with a local fake SMTP server (the verification email is delivered and its link really verifies the account) and a mocked Gemini API (success, fenced JSON, unusable reply, request failure). **Not tested with real credentials:** real SMTP delivery (e.g. Mailtrap) and real Gemini calls; default model `gemini-3.6-flash` is listed as a stable endpoint in Google's docs and can be changed with `GEMINI_MODEL`.
+cd frontend
+npm run lint
+npm run build
 
-## AI development experience
+Recorded results: ESLint passed and the production build completed successfully.
 
-**How AI was used in this repository (disclosed honestly)**
+Browser Testing
 
-- **Claude (Anthropic)** assisted with auditing the code, fixing the defects listed under "What was fixed / improved", writing the automated tests, and drafting documentation. Each change was verified by running the test suite, ESLint, the production build and a browser run (see Testing).
+A Playwright browser verification run completed with 23 checks passed and 0 failed.
 
-**Code0 (Frigga's VS Code extension)**
+The browser workflow covered registration, login, project creation, team management, task operations, subtasks, notes, page reload persistence, mobile layout, permissions, logout, and project deletion.
 
-> **Status: NOT YET DONE - to be completed by the repository owner.** The assignment requires 3-5 genuine Code0 activities. Code0 needs a signed-in Frigga account and a local agent CLI inside VS Code, so it could not be operated by the AI assistant that prepared this repository, and nothing has been invented here.
-> The full plan, prerequisites and record template are in [`docs/CODE0_USAGE.md`](docs/CODE0_USAGE.md). When the activities are done, replace this notice with the table below.
+Testing Limitations
 
-| # | Activity | Code0 feature | Verified how | Outcome |
-|---|---|---|---|---|
-| 1 | _not done_ | | | |
-| 2 | _not done_ | | | |
-| 3 | _not done_ | | | |
+Real SMTP delivery and live Gemini API responses were not verified using external credentials. The integration tests use a local fake SMTP server and a mocked Gemini API for those workflows.
 
-## Deployment
+What Was Fixed and Improved
 
-Not deployed: no hosted demo exists, and these steps have not been executed for this repository. Guidance: frontend on Vercel (`frontend` as root, set `VITE_API_URL`); backend on Render (`npm ci` / `npm start`, set `NODE_ENV=production`, `CORS_ORIGIN` to the Vercel URL, plus the MongoDB/JWT variables). Never commit `.env`.
+During debugging, testing, and review of the application, the following issues were addressed:
 
-## Licence
+Replaced inconsistent error responses and exposed stack traces with centralized JSON error handling.
 
+Corrected invalid input and malformed ID handling to return appropriate HTTP status codes.
+
+Added task priority and task editing functionality.
+
+Added validation for tasks, subtasks, notes, roles, and passwords.
+
+Changed project name uniqueness from global to per-owner.
+
+Added protection against removing or demoting the last project admin.
+
+Restricted project member information to authorized users.
+
+Added related-record cleanup when projects and tasks are deleted.
+
+Improved password-reset token handling and login error responses.
+
+Improved role-based permissions, including Project Admin access and member task-status updates.
+
+Improved CORS configuration and production cookie settings.
+
+Added handling for missing Gemini API configuration.
+
+Removed unused dependencies and demo routes.
+
+Added an environment variable example file and aligned the default backend port with the frontend proxy.
+
+AI Development Experience – Code0
+
+Code0, Frigga's VS Code extension, was used in four development activities to understand and review the existing application's implementation.
+
+The activities focused on analysing application workflows, authentication, database design, and error handling. Code0 was used for code analysis and understanding; these four sessions did not involve asking it to modify project files.
+
+Activity 1: Task Creation Workflow Analysis
+
+Objective: Understand how a task is created, validated, and stored in MongoDB.
+
+How Code0 Helped:
+
+Traced the React task creation form and Axios request.
+
+Identified the Express endpoint POST /api/v1/tasks/:projectId.
+
+Explained authentication and project permission middleware.
+
+Analysed request validation, controller logic, and task model.
+
+Explained the successful API response.
+
+Independent Verification: Checked the frontend form, API configuration, route registration, middleware order, validators, controller, and Mongoose model against the actual source code.
+
+Outcome: Understood the complete task creation process, from frontend submission to database storage.
+
+Activity 2: Authentication and Role-Based Authorization
+
+Objective: Understand how user authentication and project permissions work.
+
+How Code0 Helped:
+
+Traced user registration and login.
+
+Explained JWT access and refresh token generation.
+
+Analysed the verifyJWT middleware.
+
+Reviewed Admin, Project Admin, and Member permissions.
+
+Explained unauthorized request handling.
+
+Independent Verification: Reviewed authentication controllers, user model, routes, middleware, frontend authentication context, and Axios token-refresh logic.
+
+Outcome: Improved understanding of authentication, protected routes, role-based access control, and session management. Identified token storage as an area for future security improvement.
+
+Activity 3: MongoDB Database Design and Access Patterns
+
+Objective: Understand database relationships and how related records are retrieved and deleted.
+
+How Code0 Helped:
+
+Analysed the six main Mongoose models.
+
+Explained ObjectId references and model relationships.
+
+Reviewed populate() operations.
+
+Identified unique indexes and constraints.
+
+Explained the project aggregation pipeline using $lookup.
+
+Traced project and task deletion logic.
+
+Independent Verification: Checked the model files, database connection, project controller, aggregation pipeline, and deletion operations.
+
+Outcome: Developed a clearer understanding of MongoDB relationships, indexing, aggregation, and data cleanup.
+
+Activity 4: Error Handling, Validation, and Debugging Review
+
+Objective: Understand how backend errors are generated, handled, and displayed in the frontend.
+
+How Code0 Helped:
+
+Analysed express-validator rules and validation middleware.
+
+Explained ApiError, ApiResponse, and asyncHandler.
+
+Traced errors through the global Express error handler.
+
+Reviewed Axios error handling and token-refresh failures.
+
+Identified potential weaknesses in email delivery, file-upload error handling, token handling, and deletion logic.
+
+Independent Verification: Reviewed the relevant middleware, utility files, Axios configuration, and controllers. Checked malformed JSON handling and confirmed that stack traces are not exposed in API error responses.
+
+Outcome: Improved understanding of centralized error handling, validation, API responses, and debugging. Distinguished confirmed implementation limitations from possible future improvements.
+
+Overall Outcome
+
+These four Code0 activities helped build a better understanding of the application's existing architecture and implementation. Reviewing the explanations against the source code helped verify the findings and understand how the frontend, backend, authentication system, and database work together.
+
+Known Limitations and Future Improvements
+
+Email verification and password-reset delivery require SMTP credentials. Email delivery failures are logged, and login does not currently require a verified email.
+
+AI-generated subtasks require a Gemini API key. Live Gemini responses were not verified with real credentials.
+
+Authentication tokens are stored in localStorage as well as handled through cookies. A consistent HttpOnly cookie-based approach would improve protection against token exposure through XSS.
+
+Rate limiting and pagination are not currently implemented.
+
+File attachments are not currently enabled.
+
+The frontend has no separate unit-test suite; browser workflows were checked through the recorded Playwright run.
+
+The application has been tested locally; no live deployment is claimed.
+
+Author
+
+Vedika Dherange
+
+GitHub: VedikaDherange
 Released under the [ISC Licence](LICENSE). Copyright (c) 2026 Vedika Dherange.
 
 ## Author
