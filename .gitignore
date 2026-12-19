@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Secrets / local configuration (never commit)
+.env
+.env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+*.pem
+*.key
+
+# Build output
+dist/
+build/
+frontend/dist/
+
+# Logs and test output
+logs/
+*.log
+npm-debug.log*
+coverage/
+.nyc_output/
+
+# Uploaded files (folder kept, contents ignored)
+public/images/*
+!public/images/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors (shared VS Code tasks are kept)
+.vscode/*
+!.vscode/tasks.json
+.idea/
+
+# Archives and temp files
+*.zip
+*.tmp
+*.swp

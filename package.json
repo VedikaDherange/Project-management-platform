@@ -1,0 +1,54 @@
+{
+  "name": "projectmanagement",
+  "version": "1.0.0",
+  "description": "a project management application for beginners",
+  "keywords": [
+    "backend",
+    "api",
+    "creation"
+  ],
+  "license": "ISC",
+  "author": "Vedika Dherange",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test --test-concurrency=1",
+    "install:all": "npm install && npm --prefix frontend install"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.6.2",
+    "nodemon": "^3.1.14",
+    "postcss": "^8.5.32",
+    "prettier": "^3.9.6",
+    "tailwindcss": "^4.3.4"
+  },
+  "dependencies": {
+    "@google/genai": "^2.21.0",
+    "axios": "^1.20.0",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "mailgen": "^2.0.34",
+    "mongodb": "^7.5.0",
+    "mongoose": "^9.8.0",
+    "multer": "^2.3.0",
+    "nodemailer": "^9.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VedikaDherange/Project-management-platform.git"
+  },
+  "homepage": "https://github.com/VedikaDherange/Project-management-platform#readme",
+  "bugs": {
+    "url": "https://github.com/VedikaDherange/Project-management-platform/issues"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
