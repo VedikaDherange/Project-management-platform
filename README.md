@@ -456,4 +456,3 @@ These four Code0 activities helped build a better understanding of the applicati
 
 GitHub: [VedikaDherange](https://github.com/VedikaDherange)
 
-GitHub: VedikaDherange
