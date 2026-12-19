@@ -1,62 +1,351 @@
-# Code0 usage log
+# Code0 Usage Log
 
-> **STATUS: NOT STARTED. No Code0 activity has been performed or recorded yet.**
-> This file is a prepared log. Nothing below the "Planned activities" heading has happened; those are suggestions only.
-> The AI assistant that prepared this repository **cannot operate the Code0 VS Code extension** (it needs a signed-in Frigga account, an OTP email check and a local coding-agent CLI inside VS Code), so it did not use it and has written no usage on its behalf.
-> Frigga's rule applies: only record what you really did. Delete any planned activity you do not perform.
+## Overview
 
-## About the tool (from its Marketplace listing)
+As part of the Frigga Cloud Labs Software Developer Intern assessment, I used the Code0 VS Code extension to analyse and understand different parts of my Project Management Platform.
 
-Extension **"CodeZero AI IDE"** (ID `frigga.code0`, publisher Frigga Labs, free). Listed features: *Code Graph*, *Feature Mapping*, *Git Workspace*, *Multi-Repo Context*, *Context-Aware Chat* (one conversation per repository), *Plans & Tasks*, *Auto Mode*, *Coffee Mode*. Workflow: Understand -> Plan -> Build. Chat lives in the CodeZero panel in the VS Code Activity Bar; logs are in View > Output > CodeZero.
+I completed four analysis activities covering task creation, authentication and authorization, MongoDB database design, and error handling.
 
-## Prerequisites (do once)
+**Important:** Code0 was used for code analysis and understanding. These activities did not modify existing source files or generate application code. I independently checked the relevant implementation files to verify the findings.
 
-1. VS Code > Extensions > search `frigga.code0` > Install.
-2. A coding-agent CLI on your PATH, one of: `claude`, `codex`, `copilot`, `cursor-agent` (Code0 does not include an agent; each turn runs through your own CLI).
-3. Open the CodeZero panel, sign in with a Frigga account (email OTP), pick an organisation and select/index this repository.
-4. Open this project folder in VS Code and make sure `npm test` passes before starting (MongoDB running).
+---
 
-## How to record each activity
+## Activity 1: Task Creation Workflow Analysis
 
-For every activity, take at least one real screenshot of the Code0 panel into `docs/code0/` (e.g. `activity-1-feature-map.png`), copy your **actual** prompt, and fill every field. Mark Status `DONE` only when the evidence exists.
+### Objective
 
-## Planned activities (suggestions mapped to real files in this repo - NOT DONE)
+Understand the complete workflow of creating a task, from the React frontend to the MongoDB database.
 
-| # | Category | Suggested task (use Code0 feature) | Files | How to verify independently |
-|---|---|---|---|---|
-| 1 | Application understanding | *Feature Mapping / Code Graph*: trace "create a task" from the React form to MongoDB | `frontend/src/pages/ProjectPage.jsx`, `frontend/src/lib/api.js`, `src/routes/task.routes.js`, `src/middleware/auth.middleware.js`, `src/validators/index.js`, `src/controllers/task.controller.js`, `src/models/task.models.js` | Read each file yourself; check the answer against the README architecture; run `npm test` and the task tests in `tests/api.test.js` |
-| 2 | Backend API review | *Context-Aware Chat*: explain `validateProjectPermission` and compare the role rules with the README "Who can do what" table | `src/middleware/auth.middleware.js`, `src/routes/*.js`, `README.md` | Tests "plain member...", "project_admin can manage tasks but not members" in `tests/api.test.js`; try the endpoints with a member token |
-| 3 | React improvement | *Plans & Tasks*: investigate the known quirk that the top-bar "New project" link only navigates to `/` (listed in the tracker); plan and make a small fix | `frontend/src/components/*`, `frontend/src/pages/DashboardPage.jsx` | `cd frontend && npx eslint . && npx vite build`; click through it in the browser |
-| 4 | MongoDB validation review | *Context-Aware Chat*: review the schemas, indexes and the `$lookup` pipeline in `getProjects` | `src/models/*.js`, `src/controllers/project.controller.js`, `src/db/index.js` | Inspect real documents and indexes in MongoDB Compass/mongosh; run the project tests that read the database directly |
-| 5 | Test generation / debugging | *Plans & Tasks*: add tests for an endpoint with no coverage (e.g. `POST /auth/change-password`) and debug anything they reveal | `src/controllers/auth.controller.js`, `tests/api.test.js` | New tests pass; temporarily break the logic and confirm the test fails; whole suite still green |
+### Prompt given to Code0
 
-## Activity records (fill in; leave "NOT DONE" until real)
+```text
+Analyze the complete task creation workflow in this Project Management Platform.
 
-### Activity 1 - STATUS: NOT DONE
-- **Date / Code0 feature used:**
-- **Exact prompt I gave Code0:**
-- **Files involved:**
-- **What Code0 contributed:**
-- **Changes I made (commit / diff):**
-- **What I independently inspected and verified:**
-- **Commands run and actual results:**
-- **Screenshot(s):** `docs/code0/...` (none yet)
-- **Final outcome / what I learned:**
+Trace the process from the React frontend task creation form through the API request, Express route, authentication middleware, validation, controller, and MongoDB model.
 
-### Activity 2 - STATUS: NOT DONE
-(same fields as Activity 1)
+Explain:
+1. How the frontend submits a new task.
+2. Which API endpoint receives the request.
+3. How authentication and project permissions are checked.
+4. How the task data is validated and saved in MongoDB.
+5. What response the backend returns.
 
-### Activity 3 - STATUS: NOT DONE
-(same fields as Activity 1)
+Mention the relevant file names and explain the flow in simple terms.
 
-### Activity 4 - STATUS: NOT DONE (optional)
-(same fields as Activity 1)
+Do not modify any files. Only analyze the existing implementation.
+```
 
-### Activity 5 - STATUS: NOT DONE (optional)
-(same fields as Activity 1)
+### Code0 Analysis
 
-## After you finish
+Code0 traced the task creation process across the frontend and backend.
 
-1. Copy a 2-3 line summary of each completed activity into the README section "Code0 usage experience" (link to this file).
-2. Update `PROJECT_HANDOFF_TRACKER.md` (requirements R12/R13 and README items 8-9) from BLOCKED to DONE, citing the screenshots.
-3. Be ready to explain every activity in the interview: Frigga states that AI-generated code you cannot explain will not count.
+- The task creation form is handled in `frontend/src/pages/ProjectPage.jsx`.
+- The frontend prepares the task details, including title, description, priority, and optional assignee.
+- The Axios client in `frontend/src/lib/api.js` sends the request.
+- The API endpoint is `POST /api/v1/tasks/:projectId`.
+- The route is defined in `src/routes/task.routes.js`.
+- `verifyJWT` checks the user's authentication.
+- `validateProjectPermission(MANAGERS)` checks whether the user has the required project role.
+- Task validators check the submitted fields.
+- The controller in `src/controllers/task.controller.js` verifies the project and assignee before creating the task.
+- The task is saved using the Mongoose model in `src/models/task.models.js`.
+
+The backend returns HTTP 201 when the task is successfully created.
+
+### Independent Verification
+
+I checked the route registration in `src/app.js`, the middleware order, the task controller, validators, and the Mongoose model to confirm the workflow.
+
+![Task Creation Analysis](code0/activity-1-task-creation.png)
+
+![Task Creation Verification](code0/activity-verification.png)
+
+### Changes Made
+
+No code changes. This activity was focused on understanding the existing task creation implementation.
+
+### Final Outcome / Learning
+
+Understood how a frontend form communicates with a backend API, how authentication and project permissions are enforced, and how validated task data is stored in MongoDB.
+
+---
+
+## Activity 2: Authentication and Role-Based Authorization
+
+### Objective
+
+Understand how users authenticate and how access to project-related operations is controlled through JWT authentication and role-based permissions.
+
+### Prompt given to Code0
+
+```text
+Analyze the authentication and role-based authorization system in this Project Management Platform.
+
+Trace how a user is authenticated and how access to project-related operations is controlled.
+
+Explain:
+1. How user registration and login work.
+2. How JWT access and refresh tokens are generated and handled.
+3. How the verifyJWT middleware authenticates requests.
+4. How validateProjectPermission checks project membership and user roles.
+5. The difference between admin, project_admin, and member permissions.
+6. What happens when an unauthenticated user or unauthorized project member tries to access a protected endpoint.
+
+Identify the relevant frontend and backend files, functions, routes, and middleware.
+
+Do not modify any files. Analyze only the existing implementation and explain in simple terms.
+```
+
+### Code0 Analysis
+
+Code0 analysed the authentication flow and authorization logic.
+
+- Registration and login are handled through `frontend/src/pages/AuthPage.jsx` and backend authentication routes and controllers.
+- The authentication routes are defined in `src/routes/auth.routes.js`.
+- Authentication logic is implemented in `src/controllers/auth.controller.js`.
+- Passwords are hashed using bcrypt in `src/models/users.models.js`.
+- Access and refresh JWTs are generated using the configured environment secrets and expiry values.
+- The `verifyJWT` middleware in `src/middleware/auth.middleware.js` checks the token from the cookie or Authorization header.
+- The middleware verifies the token and identifies the user.
+- `validateProjectPermission` checks project membership and permitted roles.
+- Role definitions are maintained in `src/utils/constants.js`.
+
+The application uses three main project roles:
+
+| Role | Permissions |
+|---|---|
+| Admin | Manage project settings and team; perform manager operations |
+| Project Admin | Perform manager-level task operations |
+| Member | View project information and update permitted assigned-task statuses |
+
+Unauthenticated requests receive HTTP 401, while authenticated users without the required permissions receive HTTP 403.
+
+### Independent Verification
+
+I checked the authentication middleware, user model, authentication routes, project and task routes, role constants, and frontend Axios interceptors.
+
+I also identified that tokens are handled through both localStorage and HTTP-only cookies. Storing tokens in localStorage is a potential XSS security consideration, not proof of an existing vulnerability.
+
+![Authentication Analysis](code0/activity-2-authentication.png)
+
+### Changes Made
+
+No code changes. This activity focused on reviewing the existing authentication and authorization implementation.
+
+### Final Outcome / Learning
+
+Understood JWT authentication, access and refresh token handling, middleware-based authorization, and how role-based access control protects project operations.
+
+---
+
+## Activity 3: MongoDB Database Design and Data Access
+
+### Objective
+
+Understand the database structure, model relationships, ObjectId references, indexes, aggregation pipelines, and deletion of related records.
+
+### Prompt given to Code0
+
+```text
+Analyze the MongoDB database design and data access patterns in this Project Management Platform.
+
+Explain:
+1. The main Mongoose models and their relationships.
+2. How users, projects, project members, tasks, subtasks, and notes are connected.
+3. How ObjectId references and populate() are used.
+4. Any important indexes and uniqueness constraints.
+5. How aggregation pipelines, especially $lookup, are used in project or dashboard queries.
+6. How related records are handled when a project or user is deleted.
+
+Identify the exact files and functions. Explain the database flow in simple terms.
+
+Do not modify any files. Analyze only the existing implementation.
+```
+
+### Code0 Analysis
+
+Code0 analysed the main Mongoose models under `src/models/`.
+
+The application uses six main models:
+
+| Model | Purpose |
+|---|---|
+| User | Stores user account information |
+| Project | Stores project details and creator |
+| ProjectMember | Connects users with projects and roles |
+| Task | Stores project tasks and assignments |
+| Subtask | Stores subtasks linked to tasks |
+| ProjectNote | Stores notes linked to projects |
+
+### Model Relationships
+
+- A user can create multiple projects.
+- A project can have multiple members.
+- A project can contain multiple tasks and notes.
+- A task can have multiple subtasks.
+- Tasks can reference users through assignedTo and assignedBy.
+
+MongoDB ObjectId references connect these collections.
+
+### Important Database Concepts Identified
+
+**1. ObjectId References**
+
+Models use ObjectId fields to connect related documents.
+
+**2. populate()**
+
+The application uses `populate()` to retrieve related user information, such as task assignees and project members.
+
+**3. Indexes and Constraints**
+
+- User email and username have unique constraints.
+- Project names have a compound unique index using `createdBy` and `name`, allowing different owners to use the same project name.
+- `Project.syncIndexes()` is called after database connection.
+
+**4. Aggregation and $lookup**
+
+The project controller uses an aggregation pipeline in `getProjects`.
+
+It uses `$lookup` to retrieve project information and related project-member data, followed by `$unwind` and `$project` to structure the result.
+
+**5. Deletion of Related Records**
+
+When a project is deleted, its related subtasks, tasks, notes, and memberships are removed through controller logic.
+
+Deleting a task also removes its subtasks.
+
+There is no user deletion endpoint or corresponding user-deletion cascade in the current implementation.
+
+### Independent Verification
+
+I checked the Mongoose schemas, project controller, task controller, and database connection code to verify the relationships, indexes, aggregation pipeline, and deletion logic.
+
+I also identified possible improvements, such as adding indexes to frequently queried reference fields and using database transactions for multi-document deletion.
+
+![MongoDB Analysis](code0/activity-3-mongodb.png)
+
+### Changes Made
+
+No code changes. This activity focused on analysing the existing MongoDB database design.
+
+### Final Outcome / Learning
+
+Understood how MongoDB collections are connected through ObjectId references, how `populate()` and aggregation pipelines retrieve related information, and how the application manages related records during deletion.
+
+---
+
+## Activity 4: Error Handling and Validation Review
+
+### Objective
+
+Understand how backend errors are generated, processed by Express middleware, returned through API responses, and displayed in the frontend.
+
+### Prompt given to Code0
+
+```text
+Review the error-handling and validation implementation in this Project Management Platform.
+
+Trace how errors move from Express routes and controllers to the global error handler and how the frontend displays them.
+
+Explain:
+1. How validation errors are generated and returned.
+2. How ApiError and ApiResponse are used.
+3. How asyncHandler forwards errors.
+4. How the global error middleware formats responses.
+5. How the frontend Axios client handles API errors and token-refresh failures.
+6. Any actual weaknesses, missing handling, or bugs you can identify from the code.
+
+Identify exact files and functions. Do not modify any files. Clearly separate confirmed issues from suggestions.
+```
+
+### Code0 Analysis
+
+Code0 reviewed the validation and error-handling flow across the backend and frontend.
+
+**1. Validation**
+
+- Validation rules are defined in `src/validators/index.js`.
+- The `validate` middleware in `src/middleware/validator.middleware.js` checks validation results.
+- Invalid input is returned as a structured API error, generally with HTTP 422.
+
+**2. Error and Response Utilities**
+
+- `ApiError` is implemented in `src/utils/api-error.js`.
+- `ApiResponse` is implemented in `src/utils/api-response.js`.
+- These utilities help maintain consistent API response structures.
+
+**3. Async Error Handling**
+
+`asyncHandler` in `src/utils/async-handler.js` catches errors from asynchronous route handlers and forwards them to Express using `next(err)`.
+
+**4. Global Error Middleware**
+
+`src/middleware/error.middleware.js` handles errors and returns a consistent JSON response containing:
+
+- statusCode
+- data
+- message
+- success
+- errors
+
+It also prevents internal stack traces from being exposed in API responses.
+
+**5. Frontend Error Handling**
+
+The Axios client in `frontend/src/lib/api.js` handles API requests and errors.
+
+It also attempts token refresh when an eligible request receives HTTP 401 and extracts useful error messages for display in the frontend.
+
+### Issues and Improvement Opportunities Identified
+
+| Finding | Observation |
+|---|---|
+| Token storage | Using localStorage alongside HTTP-only cookies creates a potential XSS exposure concern. |
+| Email handling | Email delivery failures are logged but may not be communicated clearly to the user. |
+| File upload errors | Multer file-size errors are not fully converted into the standard JSON error format. |
+| JWT handling | Some specific JWT error handling branches are effectively bypassed by the authentication middleware's generic error handling. |
+| User deletion | No user deletion endpoint or deletion cascade currently exists. |
+
+These findings were distinguished from suggestions and were not treated as proof of active application failures.
+
+### Positive Findings
+
+- Consistent JSON error responses.
+- Appropriate HTTP status codes for common errors.
+- Validation errors include field-level messages.
+- Internal stack traces are not returned to clients.
+- Malformed JSON requests are handled with an appropriate error response.
+
+### Independent Verification
+
+I inspected the validation middleware, error utilities, global error middleware, mail utility, authentication middleware, and frontend Axios client to verify the findings.
+
+![Error Handling Analysis](code0/activity-4-error-handling.png)
+
+### Changes Made
+
+No code changes. This activity was a review of the existing validation and error-handling implementation.
+
+### Final Outcome / Learning
+
+Understood how validation errors and asynchronous exceptions travel through Express middleware, how consistent API responses are generated, and how frontend API clients handle errors and authentication failures.
+
+---
+
+## Overall Code0 Experience
+
+Through these four activities, I used Code0 to understand and review different parts of my Project Management Platform.
+
+The activities covered:
+
+1. End-to-end task creation and API workflow.
+2. Authentication, JWT handling, and role-based authorization.
+3. MongoDB models, relationships, indexes, and aggregation.
+4. Backend validation, error handling, and frontend API error management.
+
+Code0 helped me navigate the existing codebase, identify relevant files and functions, and understand how different components interact.
+
+I independently inspected the source files to verify the analysis and understand the implementation.
+
+**Overall, the experience improved my understanding of full-stack application architecture, backend workflows, database relationships, authentication, and error handling.**
